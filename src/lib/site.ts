@@ -5,9 +5,8 @@ import data from "../content/settings.json";
 // /admin omits empty fields, so any key may be missing.
 const settings: Record<string, any> = data;
 
-// Contact form: messages are emailed to the team address by FormSubmit (no account; a new address
-// has to be confirmed once, from the email FormSubmit sends after its first message).
-// A form endpoint set in /admin is used instead.
+// Contact form: posts to the endpoint in settings (Web3Forms, tied to the team inbox by its access key).
+// With no endpoint set it falls back to FormSubmit, which emails teamEmail once that address is confirmed.
 const formEndpoint: string | null =
   settings.formEndpoint || (settings.teamEmail ? `https://formsubmit.co/ajax/${settings.teamEmail}` : null);
 

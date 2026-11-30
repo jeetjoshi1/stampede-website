@@ -57,6 +57,7 @@ const reasons = ["Sponsorship", "Media", "Other"];
           <p class="form-status" data-status role="status" aria-live="polite"></p>
           {!SITE.formEndpoint && <p class="small form-note">This opens your email app with the message filled in, ready to send.</p>}
           {SITE.formEndpoint?.startsWith("https://formsubmit.co/") && <p class="small form-note">Your message is emailed to our team through FormSubmit.</p>}
+          {SITE.formEndpoint?.startsWith("https://api.web3forms.com/") && <p class="small form-note">Your message is emailed to our team through Web3Forms.</p>}
         </form>
         <div class="success" data-success hidden tabindex="-1">
           <Icon name="check" size={32} class="success-icon" />
@@ -106,6 +107,8 @@ const reasons = ["Sponsorship", "Media", "Other"];
     }
     const endpoint = form.dataset.endpoint;
     const d = new FormData(form);
+    // A filled spam trap means a bot: say thanks and send nothing.
+    if (d.get("_honey")) { form.hidden = true; success.hidden = false; return; }
     const org = String(d.get("organisation") ?? "").trim();
     const subject = `STAMPEDE website: ${d.get("reason")}`;
     const body = `${d.get("message")}\n\n${d.get("name")}${org ? `, ${org}` : ""}\n${d.get("email")}`;
@@ -118,13 +121,22 @@ const reasons = ["Sponsorship", "Media", "Other"];
     }
     submit.disabled = true;
     submit.classList.add("is-busy");
+    const isFormSubmit = endpoint.startsWith("https://formsubmit.co/");
     // FormSubmit can take about a minute to answer, so say so.
-    status.textContent = "Sending… this can take about a minute. Please keep this page open.";
+    status.textContent = isFormSubmit ? "Sending… this can take about a minute. Please keep this page open." : "Sending…";
     try {
-      d.set("_subject", subject);
-      d.set("_replyto", String(d.get("email")));
-      d.set("_template", "table");
-      d.set("_url", location.origin + location.pathname);
+      // Each service has its own names for these. Other services just get the form fields.
+      if (isFormSubmit) {
+        d.set("_subject", subject);
+        d.set("_replyto", String(d.get("email")));
+        d.set("_template", "table");
+        d.set("_url", location.origin + location.pathname);
+      } else if (endpoint.startsWith("https://api.web3forms.com/")) {
+        d.delete("_honey");
+        d.set("subject", subject);
+        d.set("from_name", "STAMPEDE website");
+        d.set("replyto", String(d.get("email")));
+      }
       const res = await fetch(endpoint, { method: "POST", body: d, headers: { Accept: "application/json" } });
       if (!res.ok) throw new Error(String(res.status));
       // FormSubmit can answer 200 and still refuse a message; the JSON says which.
