@@ -125,6 +125,9 @@ const reasons = ["Sponsorship", "Media", "Other"];
     // FormSubmit can take about a minute to answer, so say so.
     status.textContent = isFormSubmit ? "Sending… this can take about a minute. Please keep this page open." : "Sending…";
     try {
+      let url = endpoint;
+      let payload: FormData | string = d;
+      const headers: Record<string, string> = { Accept: "application/json" };
       // Each service has its own names for these. Other services just get the form fields.
       if (isFormSubmit) {
         d.set("_subject", subject);
@@ -136,8 +139,16 @@ const reasons = ["Sponsorship", "Media", "Other"];
         d.set("subject", subject);
         d.set("from_name", "STAMPEDE website");
         d.set("replyto", String(d.get("email")));
+        // The access key is the last part of the endpoint. Web3Forms fails on the key-in-URL form, so send it as a field.
+        const [, key] = endpoint.match(/\/submit\/([^/?]+)/) ?? [];
+        if (key) {
+          url = "https://api.web3forms.com/submit";
+          d.set("access_key", key);
+        }
+        payload = JSON.stringify(Object.fromEntries(d));
+        headers["Content-Type"] = "application/json";
       }
-      const res = await fetch(endpoint, { method: "POST", body: d, headers: { Accept: "application/json" } });
+      const res = await fetch(url, { method: "POST", body: payload, headers });
       if (!res.ok) throw new Error(String(res.status));
       // FormSubmit can answer 200 and still refuse a message; the JSON says which.
       const reply = await res.json().catch(() => null);
