@@ -49,11 +49,14 @@ const reasons = ["Sponsorship", "Media", "Other"];
             <textarea id="f-msg" name="message" rows="6" required minlength="10" aria-describedby="f-msg-err"></textarea>
             <p class="err" id="f-msg-err" data-err-for="f-msg" hidden>Please write a message (at least 10 characters).</p>
           </div>
+          <!-- Spam trap: people never see this field, so anything that fills it in is dropped. -->
+          <input class="trap" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <button class="btn btn-primary" type="submit" data-submit>
             <span data-submit-label>{SITE.formEndpoint ? "Send message" : "Write email"}</span><Wheel size={20} spin class="submit-spin" />
           </button>
           <p class="form-status" data-status role="status" aria-live="polite"></p>
           {!SITE.formEndpoint && <p class="small form-note">This opens your email app with the message filled in, ready to send.</p>}
+          {SITE.formEndpoint?.startsWith("https://formsubmit.co/") && <p class="small form-note">Your message is emailed to our team through FormSubmit.</p>}
         </form>
         <div class="success" data-success hidden tabindex="-1">
           <Icon name="check" size={32} class="success-icon" />
@@ -95,31 +98,48 @@ const reasons = ["Sponsorship", "Media", "Other"];
     e.preventDefault();
     if (!status || !submit || !success) return;
     status.textContent = "";
+    status.classList.remove("is-error");
     const results = fields.map((el) => { el.dataset.touched = "1"; return check(el); });
     if (results.includes(false)) {
       fields.find((el) => el.getAttribute("aria-invalid") === "true")?.focus();
       return;
     }
     const endpoint = form.dataset.endpoint;
+    const d = new FormData(form);
+    const org = String(d.get("organisation") ?? "").trim();
+    const subject = `STAMPEDE website: ${d.get("reason")}`;
+    const body = `${d.get("message")}\n\n${d.get("name")}${org ? `, ${org}` : ""}\n${d.get("email")}`;
+    const mailto = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     if (!endpoint) {
       // No form service: hand the message to the visitor's email app. Nothing is sent until they press send there.
-      const d = new FormData(form);
-      const org = String(d.get("organisation") ?? "").trim();
-      const body = `${d.get("message")}\n\n${d.get("name")}${org ? `, ${org}` : ""}\n${d.get("email")}`;
-      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(`STAMPEDE website: ${d.get("reason")}`)}&body=${encodeURIComponent(body)}`;
+      location.href = mailto;
       status.textContent = `Your message isn't sent yet: press send in your email app. If nothing opened, write to ${form.dataset.email}.`;
       return;
     }
     submit.disabled = true;
     submit.classList.add("is-busy");
     try {
-      const res = await fetch(endpoint, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+      d.set("_subject", subject);
+      d.set("_replyto", String(d.get("email")));
+      d.set("_template", "table");
+      d.set("_url", location.origin + location.pathname);
+      const res = await fetch(endpoint, { method: "POST", body: d, headers: { Accept: "application/json" } });
       if (!res.ok) throw new Error(String(res.status));
+      // FormSubmit can answer 200 and still refuse a message; the JSON says which.
+      const reply = await res.json().catch(() => null);
+      if (reply && String(reply.success) === "false") throw new Error(String(reply.message ?? "refused"));
       form.hidden = true;
       success.hidden = false;
       success.focus();
     } catch {
-      status.textContent = "Something went wrong and your message was not sent. Please try again in a moment.";
+      status.textContent = "Something went wrong and your message may not have been sent. Please try again in a moment";
+      if (form.dataset.email) {
+        const link = document.createElement("a");
+        link.href = mailto;
+        link.textContent = "send it from your own email";
+        status.append(", or ", link);
+      }
+      status.append(".");
       status.classList.add("is-error");
     } finally {
       submit.disabled = false;
@@ -138,6 +158,7 @@ const reasons = ["Sponsorship", "Media", "Other"];
   .form-card { padding: 32px 24px; }
   @media (min-width: 640px) { .form-card { padding: 40px; } }
   .contact-form { display: grid; gap: 20px; }
+  .contact-form[hidden], .success[hidden] { display: none; }
   .field { display: grid; gap: 6px; }
   label { font-weight: 700; font-size: 16px; }
   .opt { font-weight: 400; color: var(--text-muted); }
@@ -149,6 +170,7 @@ const reasons = ["Sponsorship", "Media", "Other"];
   input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   [aria-invalid="true"] { border-color: var(--primary); border-width: 2px; }
   .err { margin: 0; color: var(--link); font-size: 15px; font-weight: 500; }
+  .contact-form .trap { display: none; }
   .contact-form .btn { justify-self: start; }
   :global(.submit-spin) { display: none; }
   .is-busy :global(.submit-spin) { display: block; }

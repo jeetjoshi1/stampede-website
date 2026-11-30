@@ -269,7 +269,7 @@ Footer: lockup, short mission line, nav links, social links `[TODO]`, "Universit
 
 ### 9.7 Contact `/contact`
 - Short form: name, email, organisation (optional), reason (Sponsorship / Media / Join the team / Other), message. Real `<label>`s, inline validation, success state.
-- Form backend `[TODO: Formspree / Netlify Forms / mailto — Jeet decides]`. No captcha unless spam becomes a problem.
+- Form backend: FormSubmit, emailing the team address. No captcha unless spam becomes a problem.
 - Team email `[TODO]`, socials `[TODO]`.
 
 ### 9.8 404
@@ -339,7 +339,7 @@ Icons: Lucide (stroke 1.75), sized 20–24 px, `currentColor`.
 
 1. **Tagline:** pick one from §8 or write your own.
 2. **Domain and hosting:** e.g. a club subdomain vs your own domain; GitHub Pages vs Netlify.
-3. **Contact form backend:** a form service vs a plain `mailto`.
+3. **Contact form backend:** decided, FormSubmit (form service).
 4. **Dev log:** public from day one, or only after selection?
 5. **Hardware numbers:** which specs are firm enough to publish before the design review?
 6. **Partner logos:** who has given written permission to show their logo?
