@@ -10,17 +10,17 @@ update posts, team members, timeline, talks & events, partners, the photo galler
 1. Run `npm run dev` and open http://localhost:4321/admin/ in Chrome or Edge.
 2. Click **Work with Local Repository** and choose this project folder (`stampede_website`). Allow it to view and edit files.
 3. Edit and click **Save**. The change is written straight into the files below, and the dev site updates instantly.
-4. Redeploy to Netlify to publish (see the bottom of this file).
+4. Commit and push to publish (see the bottom of this file).
 
 **On the live site:** open https://teamstampede.ca/admin/ and sign in with GitHub (or a GitHub access token).
-Each Save commits to the GitHub repository, and Netlify republishes the site automatically about a minute later.
+Each Save commits to the GitHub repository, and GitHub republishes the site automatically a couple of minutes later.
 
 Uploaded photos, logos and PDFs go in `public/uploads/`.
 
 ## The files behind it
 
 All the facts on the site live in a handful of plain files. /admin edits them for you, or you can change them by hand:
-save, and the site updates (instantly with `npm run dev`; on Netlify after the next build and deploy).
+save, and the site updates (instantly with `npm run dev`; on the live site once pushed to GitHub).
 
 Anything left empty is hidden on the site, so nothing is ever invented.
 
@@ -52,20 +52,10 @@ CCECE 2027 from https://attend.ieee.org/ccece-2027/.
 - The home page's "Current phase" follows whichever timeline milestone has `status: now`.
 - If the dev server shows an error after saving, it's almost always a missing quote or a wrong indent on the line you just edited.
 
-## Publishing to Netlify
+## Publishing
 
-Netlify builds the site from GitHub (jeetjoshi1/stampede-website) on every push to `main`, using the settings in
-[`netlify.toml`](netlify.toml). Saving in /admin while signed in with GitHub commits to `main`, so the live site updates
-by itself about a minute later. Edits made locally go live once they're committed and pushed (`git push`).
+GitHub Pages hosts the site at https://teamstampede.ca. Every push to `main` (including each Save in /admin) builds and
+publishes it, usually within a couple of minutes. Progress and errors: https://github.com/jeetjoshi1/stampede-website/actions
 
-Live site: https://teamstampede.ca (Netlify address: https://stampede-ucalgary.netlify.app).
-
-To deploy by hand instead (e.g. to test without pushing), stop `npm run dev` first, then:
-
-```powershell
-npm run build
-```
-
-```powershell
-npx netlify-cli deploy --dir dist --prod --site fdf8d7f3-7462-46cf-b1b2-0ddccb33e71f --no-build
-```
+Netlify no longer hosts the site, but its sign-in service is what lets /admin log in with GitHub. Keep the
+`stampede-ucalgary` project, and `teamstampede.ca` listed as its domain, or admin sign-in will stop working.
