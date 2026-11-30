@@ -155,7 +155,7 @@ collections:
           - { name: tagline, label: Tagline, widget: string, required: false, hint: "Bold line in the home page hero. Leave empty to hide it." }
           - { name: mission, label: Mission line, widget: string }
           - { name: description, label: Site description, widget: text, hint: "Used by search engines and link previews." }
-          - { name: teamEmail, label: Team email, widget: string, required: false, hint: "Contact form messages go here. After changing it, send one message through the form and confirm the new address in the email from FormSubmit." }
+          - { name: teamEmail, label: Team email, widget: string, required: false, hint: "Shown on the site. If it changes, also clear the contact form endpoint below, send one message through the form, and confirm the new address in the email from FormSubmit." }
           - name: socials
             label: Social links
             label_singular: Social link
@@ -165,4 +165,4 @@ collections:
             fields:
               - { name: label, label: Name, widget: string, hint: "e.g. Instagram" }
               - { name: href, label: URL, widget: string }
-          - { name: formEndpoint, label: Contact form endpoint, widget: string, required: false, hint: "Leave empty: the form emails the team address above. Only fill this in to use a different form service (its POST URL)." }
+          - { name: formEndpoint, label: Contact form endpoint, widget: string, required: false, hint: "Where the contact form sends. Currently FormSubmit's private link for the team inbox. Empty = FormSubmit sends to the team email above, after that address is confirmed once." }
