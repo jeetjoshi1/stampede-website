@@ -118,6 +118,8 @@ const reasons = ["Sponsorship", "Media", "Other"];
     }
     submit.disabled = true;
     submit.classList.add("is-busy");
+    // FormSubmit can take about a minute to answer, so say so.
+    status.textContent = "Sending… this can take about a minute. Please keep this page open.";
     try {
       d.set("_subject", subject);
       d.set("_replyto", String(d.get("email")));
