@@ -62,9 +62,7 @@ Already in this repo:
 That works when the SVG is opened directly or **inlined** in the page (with the site loading the same fonts), but a browser does **not** load web fonts for an SVG used through `<img>` or CSS `background-image`, so the text would fall back to a default font.
 So: **inline the patch and lockup** (e.g. as an Astro/React component), or first convert their text to outlines.
 
-**Setup task (Claude Code, then delete this paragraph):** the patch and lockup changed on 2026-11-19. `scripts/build-brand-assets.mjs` only embeds static Unbounded/Archivo fonts, so it would outline the new Archivo Expanded text wrongly. Install `@fontsource-variable/archivo` (it includes the `wdth` axis), make the script load it for `font-stretch: 125%` text, update its og-image wordmark to Archivo Expanded 800 to match the lockup, switch the footer `.lockup-word` / `.lockup-sub` in `Footer.astro` to Archivo Expanded (800 / 700, `font-stretch: 125%`) with the sub-line "CAN-RGX X · UCALGARY", then run `npm run brand:assets` and `npm run build`.
-
-Derived files (regenerate with `npm run brand:assets` after editing a master SVG): `stampede-patch-outlined.svg` and `stampede-lockup-outlined.svg` (text as outlines, use wherever an `<img>` is needed), `stampede-patch.png` (1600×1600), `apple-touch-icon.png` (180×180) and `og-image.png` (1200×630).
+Derived files (regenerate with `npm run brand:assets` after editing a master SVG): `stampede-patch-outlined.svg` and `stampede-lockup-outlined.svg` (text as outlines, use wherever an `<img>` is needed), `stampede-patch.png` (2000×2000), `stampede-lockup.png` and `stampede-lockup-transparent.png` (2768×960), `apple-touch-icon.png` (180×180) and `og-image.png` (1200×630).
 
 **The patch contains:** a Calgary-red ring with cream "TEAM STAMPEDE" (top) and "CAN-RGX X · UCALGARY" (bottom, the Roman numeral "X" in light gold) set in **Archivo Expanded** and spread widely around the ring, gold rims and two gold four-point stars.
 Inside, on a cream sky: a gold reaction wheel rising like the sun, the Rockies in two flat red tints with cream snow and soft ridge lines,
