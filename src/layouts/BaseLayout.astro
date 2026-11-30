@@ -14,7 +14,7 @@ const { title, description = SITE.description, noindex: pageNoindex = false } = 
 // Temporary/preview builds: NOINDEX=1 keeps every page out of search engines.
 const noindex = pageNoindex || process.env.NOINDEX === "1";
 const fullTitle = title ? `${title} — STAMPEDE` : `STAMPEDE — ${SITE.fullName}`;
-// Absolute URLs need `site` in astro.config.mjs ([TODO: domain]); fall back to root-relative until then.
+// Absolute URLs come from `site` in astro.config.mjs.
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astro.url.pathname;
 const ogImage = Astro.site ? new URL("/brand/og-image.png", Astro.site).href : "/brand/og-image.png";
 ---

@@ -2,13 +2,13 @@ import { defineCollection } from "astro:content";
 import { glob, file } from "astro/loaders";
 import { z } from "astro/zod";
 
-// Fields left empty in /admin may be saved as "" or omitted; treat both as "not set" (shows a [TODO] chip).
+// Fields left empty in /admin may be saved as "" or omitted; treat both as "not set" (hidden on the site).
 const blank = (v: unknown) => (v === "" ? null : v);
 const optStr = () => z.preprocess(blank, z.string().nullish());
 const optUrl = () => z.preprocess(blank, z.string().url().nullish());
 
 // Content lives in src/content so non-coders can edit it (branding.md §14).
-// Any field set to null renders as a visible [TODO] chip on the site. Never invent values.
+// Any field left empty is hidden on the site. Never invent values.
 
 const team = defineCollection({
   loader: file("src/content/team.yaml"),

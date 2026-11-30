@@ -2,9 +2,8 @@
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 
-// [TODO: domain — Jeet decides (branding.md §15.2)]. Set SITE_URL (or edit this line) before launch
-// so canonical URLs and Open Graph image URLs become absolute.
-const site = process.env.SITE_URL || undefined;
+// Used for canonical URLs and Open Graph images. Set SITE_URL to override (e.g. for a preview build).
+const site = process.env.SITE_URL || "https://teamstampede.ca";
 
 export default defineConfig({
   site,

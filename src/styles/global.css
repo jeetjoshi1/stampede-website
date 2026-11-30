@@ -157,14 +157,6 @@ small, .small { font-size: 14px; font-weight: 500; color: var(--text-muted); }
 .pill-now { background: var(--calgary-red); color: var(--white); }
 .pill-next { background: transparent; color: var(--text-muted); border-color: var(--text-muted); }
 
-.todo {
-  display: inline-flex; align-items: center; max-width: 100%;
-  padding: 2px 10px; border: 1.5px dashed var(--accent); border-radius: var(--radius-pill);
-  font: 400 13px/1.5 var(--font-mono); color: var(--text-muted); background: transparent;
-  vertical-align: middle; text-align: left;
-}
-.todo-block { display: flex; border-radius: var(--radius-md); padding: var(--space-4) var(--space-5); }
-
 .eyebrow {
   display: flex; align-items: center; gap: 12px; margin: 0 0 var(--space-4);
   font: 600 12px/1.4 var(--font-display); text-transform: uppercase; letter-spacing: 0.18em;

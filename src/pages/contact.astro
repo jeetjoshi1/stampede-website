@@ -1,7 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Eyebrow from "../components/Eyebrow.astro";
-import Todo from "../components/Todo.astro";
 import Icon from "../components/Icon.astro";
 import Wheel from "../components/Wheel.astro";
 import { SITE } from "../lib/site";
@@ -15,14 +14,14 @@ const reasons = ["Sponsorship", "Media", "Other"];
         <h1 id="page-title">Contact</h1>
         <p class="lede intro">Sponsorship, media, or a question about the experiment: send us a note and we'll get back to you.</p>
         <dl class="direct">
-          <div><dt>Email</dt><dd>{SITE.teamEmail ? <a href={`mailto:${SITE.teamEmail}`}>{SITE.teamEmail}</a> : <Todo text="team email" />}</dd></div>
-          <div><dt>Social</dt><dd>{SITE.socials.length ? SITE.socials.map((s) => <a href={s.href} rel="me noopener">{s.label}</a>) : <Todo text="socials" />}</dd></div>
+          {SITE.teamEmail && <div><dt>Email</dt><dd><a href={`mailto:${SITE.teamEmail}`}>{SITE.teamEmail}</a></dd></div>}
+          {SITE.socials.length > 0 && <div><dt>Social</dt><dd>{SITE.socials.map((s) => <a href={s.href} rel="me noopener">{s.label}</a>)}</dd></div>}
           <div><dt>Where</dt><dd>{SITE.institution}<br />Calgary, Alberta</dd></div>
         </dl>
       </div>
 
       <div class="card form-card">
-        <form class="contact-form" data-form data-endpoint={SITE.formEndpoint ?? ""} novalidate>
+        <form class="contact-form" data-form data-endpoint={SITE.formEndpoint ?? ""} data-email={SITE.teamEmail ?? ""} novalidate>
           <div class="field">
             <label for="f-name">Name</label>
             <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-err" />
@@ -51,10 +50,10 @@ const reasons = ["Sponsorship", "Media", "Other"];
             <p class="err" id="f-msg-err" data-err-for="f-msg" hidden>Please write a message (at least 10 characters).</p>
           </div>
           <button class="btn btn-primary" type="submit" data-submit>
-            <span data-submit-label>Send message</span><Wheel size={20} spin class="submit-spin" />
+            <span data-submit-label>{SITE.formEndpoint ? "Send message" : "Write email"}</span><Wheel size={20} spin class="submit-spin" />
           </button>
           <p class="form-status" data-status role="status" aria-live="polite"></p>
-          {!SITE.formEndpoint && <p class="small backend-todo"><Todo text="form backend: Formspree / Netlify Forms / mailto, Jeet decides. Messages are not sent yet." /></p>}
+          {!SITE.formEndpoint && <p class="small form-note">This opens your email app with the message filled in, ready to send.</p>}
         </form>
         <div class="success" data-success hidden tabindex="-1">
           <Icon name="check" size={32} class="success-icon" />
@@ -103,8 +102,12 @@ const reasons = ["Sponsorship", "Media", "Other"];
     }
     const endpoint = form.dataset.endpoint;
     if (!endpoint) {
-      status.textContent = "This form isn't connected yet, so your message was not sent. Please try again later.";
-      status.classList.add("is-error");
+      // No form service: hand the message to the visitor's email app. Nothing is sent until they press send there.
+      const d = new FormData(form);
+      const org = String(d.get("organisation") ?? "").trim();
+      const body = `${d.get("message")}\n\n${d.get("name")}${org ? `, ${org}` : ""}\n${d.get("email")}`;
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(`STAMPEDE website: ${d.get("reason")}`)}&body=${encodeURIComponent(body)}`;
+      status.textContent = `Your message isn't sent yet: press send in your email app. If nothing opened, write to ${form.dataset.email}.`;
       return;
     }
     submit.disabled = true;
@@ -152,7 +155,7 @@ const reasons = ["Sponsorship", "Media", "Other"];
   .form-status { margin: 0; }
   .form-status:empty { display: none; }
   .form-status.is-error { color: var(--link); font-weight: 500; }
-  .backend-todo { margin: 0; }
+  .form-note { margin: 0; }
   .success { display: grid; gap: 12px; justify-items: start; outline: none; }
   .success :global(.success-icon) { color: var(--primary); }
 </style>

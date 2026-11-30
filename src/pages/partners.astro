@@ -2,7 +2,6 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Eyebrow from "../components/Eyebrow.astro";
-import Todo from "../components/Todo.astro";
 import Icon from "../components/Icon.astro";
 import Wheel from "../components/Wheel.astro";
 import { SITE } from "../lib/site";
@@ -33,22 +32,19 @@ const uses = [
       <div class="tiers">
         {tiers.map((tier) => {
           const list = partners.filter((p) => p.data.tier === tier);
+          if (!list.length) return null;
           return (
             <div class="tier" data-reveal>
               <h3 class="tier-name">{tier}</h3>
-              {list.length ? (
-                <ul class="partner-grid">
+              <ul class="partner-grid">
                   {list.map((p) => (
                     <li class="card partner">
                       {p.data.logo ? <img src={p.data.logo} alt={p.data.name} class="partner-logo" loading="lazy" /> : <span class="partner-name">{p.data.name}</span>}
-                      {p.data.support ? <span class="small">{p.data.support}</span> : <Todo text="what they support" />}
+                      {p.data.support && <span class="small">{p.data.support}</span>}
                       {p.data.url && <a href={p.data.url} rel="noopener" class="small">Website <Icon name="external-link" size={16} /></a>}
                     </li>
                   ))}
-                </ul>
-              ) : (
-                <p><Todo text={`${tier.toLowerCase()} partners`} /></p>
-              )}
+              </ul>
             </div>
           );
         })}
@@ -74,10 +70,8 @@ const uses = [
       </ul>
       <div class="btn-row become-actions" data-reveal>
         <a class="btn btn-primary" href="/contact?reason=Sponsorship">Talk to us about sponsorship <Icon name="arrow-right" /></a>
-        {SITE.sponsorshipPdf ? (
+        {SITE.sponsorshipPdf && (
           <a class="btn btn-outline" href={SITE.sponsorshipPdf} download><Icon name="download" /> Sponsorship package (PDF)</a>
-        ) : (
-          <Todo text="sponsorship package PDF" />
         )}
       </div>
     </div>

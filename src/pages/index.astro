@@ -7,13 +7,12 @@ import Satellite from "../components/Satellite.astro";
 import Wheel from "../components/Wheel.astro";
 import FullName from "../components/FullName.astro";
 import Eyebrow from "../components/Eyebrow.astro";
-import Todo from "../components/Todo.astro";
 import Icon from "../components/Icon.astro";
 import Headshot from "../components/Headshot.astro";
 import OrbitDivider from "../components/OrbitDivider.astro";
 import { SITE } from "../lib/site";
 
-const team = (await getCollection("team")).filter((m) => m.data.group !== "Advisor").sort((a, b) => a.data.order - b.data.order);
+const team = (await getCollection("team")).filter((m) => m.data.name && m.data.group !== "Advisor").sort((a, b) => a.data.order - b.data.order);
 const timeline = (await getCollection("timeline")).sort((a, b) => a.data.order - b.data.order);
 const now = timeline.find((t) => t.data.status === "now");
 const next = timeline.find((t) => t.data.status === "next");
@@ -80,7 +79,6 @@ const steps = [
       <div data-reveal>
         <Eyebrow>Why it matters</Eyebrow>
         <h2 id="why-title">A spacecraft has to know its own inertia to point.</h2>
-        <p class="why-todo"><Todo text="Jeet to approve copy" /></p>
       </div>
       <div class="why-copy" data-reveal>
         <p>
@@ -106,15 +104,19 @@ const steps = [
   <section class="status" aria-labelledby="status-title">
     <div class="container status-inner" data-reveal>
       <h2 id="status-title" class="visually-hidden">Project status</h2>
-      <div class="status-item">
-        <span class="status-label">Current phase</span>
-        <span class="pill pill-now">{now?.data.title ?? <Todo text="current phase" />}</span>
-      </div>
-      <div class="status-item">
-        <span class="status-label">Next milestone</span>
-        <span class="status-value">{next?.data.title ?? <Todo text="next milestone" />}</span>
-        <span class="status-date">{next?.data.date ?? <Todo text="date" />}</span>
-      </div>
+      {now && (
+        <div class="status-item">
+          <span class="status-label">Current phase</span>
+          <span class="pill pill-now">{now.data.title}</span>
+        </div>
+      )}
+      {next && (
+        <div class="status-item">
+          <span class="status-label">Next milestone</span>
+          <span class="status-value">{next.data.title}</span>
+          {next.data.date && <span class="status-date">{next.data.date}</span>}
+        </div>
+      )}
       <a class="btn btn-ghost status-link" href="/progress">Follow our progress <Icon name="arrow-right" size={20} /></a>
     </div>
   </section>
@@ -130,7 +132,7 @@ const steps = [
         {team.map((m) => (
           <li class="member">
             <Headshot src={m.data.photo} alt={m.data.name ? `Photo of ${m.data.name}` : "Team member photo to come"} size={140} initials={initials(m.data.name)} />
-            <span class="teaser-name">{m.data.name ?? <Todo text="name" />}</span>
+            <span class="teaser-name">{m.data.name}</span>
             <span class="small">{m.data.role ?? m.data.group}</span>
           </li>
         ))}
@@ -149,12 +151,7 @@ const steps = [
       <ul class="logo-row" data-reveal>
         {partners.map((p) => (
           <li class="logo-tile">
-            {p.data.logo ? <img src={p.data.logo} alt={p.data.name} loading="lazy" /> : (
-              <>
-                <span class="logo-name">{p.data.name}</span>
-                <Todo text="logo, pending written permission" />
-              </>
-            )}
+            {p.data.logo ? <img src={p.data.logo} alt={p.data.name} loading="lazy" /> : <span class="logo-name">{p.data.name}</span>}
           </li>
         ))}
       </ul>
@@ -213,7 +210,6 @@ const steps = [
   .step-tag { color: var(--text-muted); margin-top: 16px !important; }
 
   /* Why */
-  .why-todo { margin-top: 16px; }
   .why-copy p { max-width: 62ch; }
 
   /* Status */

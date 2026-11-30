@@ -2,7 +2,6 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Eyebrow from "../components/Eyebrow.astro";
-import Todo from "../components/Todo.astro";
 import Icon from "../components/Icon.astro";
 import Patch from "../components/Patch.astro";
 import { SITE } from "../lib/site";
@@ -33,32 +32,31 @@ const boilerplate =
               <span class="pill">{e.data.kind}</span>
               <div>
                 <h3 class="event-title">{e.data.url ? <a href={e.data.url} rel="noopener">{e.data.title}</a> : e.data.title}</h3>
-                <p class="event-meta">
-                  <span><Icon name="map-pin" size={18} /> {e.data.place ?? <Todo text="where" />}</span>
-                  <span><Icon name="calendar" size={18} /> {e.data.date ?? <Todo text="date" />}</span>
-                </p>
+                {(e.data.place || e.data.date) && (
+                  <p class="event-meta">
+                    {e.data.place && <span><Icon name="map-pin" size={18} /> {e.data.place}</span>}
+                    {e.data.date && <span><Icon name="calendar" size={18} /> {e.data.date}</span>}
+                  </p>
+                )}
               </div>
             </li>
           ))}
         </ul>
       </div>
-      <div data-reveal>
-        <h2>Media mentions</h2>
-        {media.length ? (
+      {media.length > 0 && (
+        <div data-reveal>
+          <h2>Media mentions</h2>
           <ul class="event-list">
             {media.map((m) => (<li class="event"><h3 class="event-title">{m.data.url ? <a href={m.data.url} rel="noopener">{m.data.title}</a> : m.data.title}</h3></li>))}
           </ul>
-        ) : (
-          <p class="media-empty">None yet. <Todo text="media mentions" /></p>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   </section>
 
-  <section class="section" aria-labelledby="gallery-title">
+  {gallery.length > 0 && <section class="section" aria-labelledby="gallery-title">
     <div class="container">
       <div class="section-head"><h2 id="gallery-title">Photos</h2></div>
-      {gallery.length ? (
         <ul class="masonry">
           {gallery.map((g) => (
             <li>
@@ -69,13 +67,10 @@ const boilerplate =
             </li>
           ))}
         </ul>
-      ) : (
-        <p><Todo text="photo gallery: real team, hardware and Calgary photos (AVIF/WebP, alt text required)" block /></p>
-      )}
     </div>
-  </section>
+  </section>}
 
-  <section class="section section-alt" aria-labelledby="press-title">
+  <section class:list={["section", gallery.length > 0 && "section-alt"]} aria-labelledby="press-title">
     <div class="container">
       <div class="section-head" data-reveal>
         <Eyebrow>Press kit</Eyebrow>
@@ -95,7 +90,7 @@ const boilerplate =
           <h3>Boilerplate</h3>
           <p class="boilerplate">{boilerplate}</p>
           <h3 class="contact-h">Media contact</h3>
-          <p>Jeet Joshi, Team Lead<br />{SITE.teamEmail ? <a href={`mailto:${SITE.teamEmail}`}>{SITE.teamEmail}</a> : <Todo text="team-lead contact email" />}</p>
+          <p>Jeet Joshi, Team Lead{SITE.teamEmail && <><br /><a href={`mailto:${SITE.teamEmail}`}>{SITE.teamEmail}</a></>}</p>
         </div>
       </div>
     </div>
@@ -128,7 +123,6 @@ const boilerplate =
   .event { display: grid; gap: 8px; justify-items: start; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
   .event-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 6px 0 0; color: var(--text-muted); font-size: 15px; }
   .event-meta span { display: inline-flex; align-items: center; gap: 6px; }
-  .media-empty { margin-top: 24px; }
   .masonry { list-style: none; padding: 0; margin: 0; columns: 1; column-gap: 16px; }
   @media (min-width: 640px) { .masonry { columns: 2; } }
   @media (min-width: 960px) { .masonry { columns: 3; } }

@@ -6,9 +6,8 @@ import FullName from "../components/FullName.astro";
 import Headshot from "../components/Headshot.astro";
 import Patch from "../components/Patch.astro";
 import Icon from "../components/Icon.astro";
-import Todo from "../components/Todo.astro";
 
-const members = (await getCollection("team")).sort((a, b) => a.data.order - b.data.order);
+const members = (await getCollection("team")).filter((m) => m.data.name).sort((a, b) => a.data.order - b.data.order);
 const initials = (n: string | null) => (n ? n.split(/\s+/).map((p) => p[0]).join("").slice(0, 2) : undefined);
 ---
 <BaseLayout title="Team" description="The STAMPEDE team: University of Calgary engineering students building a reduced-gravity inertia-estimation experiment for CAN-RGX X.">
@@ -22,7 +21,6 @@ const initials = (n: string | null) => (n ? n.split(/\s+/).map((p) => p[0]).join
           STAMPEDE is a student team from the University of Calgary's Schulich School of Engineering, flying in CAN-RGX X in 2027.
           We're designing the experiment end to end, from the reaction-wheel assembly to the onboard estimation software.
         </p>
-        <p><Todo text="team size and disciplines" /></p>
       </div>
       <Patch size="220px" class="team-patch" id="team" />
     </div>
@@ -36,14 +34,12 @@ const initials = (n: string | null) => (n ? n.split(/\s+/).map((p) => p[0]).join
           <li class="card member" data-reveal>
             <Headshot src={m.data.photo} alt={m.data.name ? `Photo of ${m.data.name}` : "Photo to come"} size={128} initials={initials(m.data.name)} />
             <div class="member-body">
-              <h3>{m.data.name ?? <Todo text="name" />}</h3>
-              <p class="member-role">{m.data.role ?? <Todo text="role" />}</p>
-              <p class="small">{m.data.discipline ?? <Todo text="discipline, year" />}</p>
-              <p class="member-bio">{m.data.bio ?? <Todo text="one-line bio" />}</p>
-              {m.data.linkedin ? (
+              <h3>{m.data.name}</h3>
+              {m.data.role && <p class="member-role">{m.data.role}</p>}
+              {m.data.discipline && <p class="small">{m.data.discipline}</p>}
+              {m.data.bio && <p class="member-bio">{m.data.bio}</p>}
+              {m.data.linkedin && (
                 <a class="member-link" href={m.data.linkedin} rel="noopener" aria-label={`${m.data.name} on LinkedIn`}><Icon name="linkedin" /></a>
-              ) : (
-                <Todo text="LinkedIn" />
               )}
             </div>
           </li>

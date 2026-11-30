@@ -2,7 +2,6 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Eyebrow from "../../components/Eyebrow.astro";
-import Todo from "../../components/Todo.astro";
 import Satellite from "../../components/Satellite.astro";
 
 const nodes = (await getCollection("timeline")).sort((a, b) => a.data.order - b.data.order);
@@ -39,7 +38,7 @@ const statusLabel = { done: "Done", now: "Now", next: "Next" };
             <div class="tl-text">
               <span class={`pill pill-${node.data.status}`}>{statusLabel[node.data.status]}</span>
               <span class="tl-title">{node.data.title}</span>
-              <span class="tl-date">{node.data.date ?? <Todo text="date" />}</span>
+              {node.data.date && <span class="tl-date">{node.data.date}</span>}
             </div>
           </li>
         ))}

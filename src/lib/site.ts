@@ -1,6 +1,9 @@
 // SITE SETTINGS. The editable values (tagline, mission, email, socials, form endpoint, sponsorship PDF)
-// live in src/content/settings.json, which /admin edits. Anything null shows a visible [TODO] chip.
-import settings from "../content/settings.json";
+// live in src/content/settings.json, which /admin edits. Anything left empty is hidden on the site.
+import data from "../content/settings.json";
+
+// /admin omits empty fields, so any key may be missing.
+const settings: Record<string, any> = data;
 
 type Social = { label: string; href: string };
 

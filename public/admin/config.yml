@@ -7,8 +7,8 @@ backend:
   repo: jeetjoshi1/stampede-website
   branch: main
 
-site_url: https://stampede-ucalgary.netlify.app
-display_url: https://stampede-ucalgary.netlify.app
+site_url: https://teamstampede.ca
+display_url: https://teamstampede.ca
 logo_url: /brand/favicon.svg
 
 # Uploaded photos, logos and PDFs go here and are served from /uploads/...
@@ -186,5 +186,5 @@ collections:
             fields:
               - { name: label, label: Name, widget: string, hint: "e.g. Instagram" }
               - { name: href, label: URL, widget: string }
-          - { name: formEndpoint, label: Contact form endpoint, widget: string, required: false, hint: "POST URL from your form service (e.g. Formspree). Empty = the form doesn't send yet." }
+          - { name: formEndpoint, label: Contact form endpoint, widget: string, required: false, hint: "POST URL from your form service (e.g. Formspree). Empty = the form opens the visitor's email app." }
           - { name: sponsorshipPdf, label: Sponsorship package (PDF), widget: file, required: false }
