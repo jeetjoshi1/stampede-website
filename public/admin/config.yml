@@ -126,27 +126,6 @@ collections:
               - { name: date, label: Date, widget: string, required: false }
               - { name: url, label: Link, widget: string, required: false }
 
-      # ---------------- Partners
-      - name: partners
-        label: Partners
-        file: src/content/partners.yaml
-        format: yaml
-        fields:
-          - name: partners
-            label: Partners
-            label_singular: Partner
-            widget: list
-            root: true
-            summary: "{{fields.order}}. {{fields.name}} · {{fields.tier}}"
-            fields:
-              - { name: id, label: ID, widget: string, pattern: ["^[a-z0-9-]+$", "Lowercase letters, numbers and hyphens only"] }
-              - { name: order, label: Position, widget: number, value_type: int, min: 1 }
-              - { name: name, label: Name, widget: string }
-              - { name: tier, label: Tier, widget: select, options: [Program, Funding, Industry, Academic] }
-              - { name: support, label: What they support, widget: string, required: false }
-              - { name: url, label: Website, widget: string, required: false }
-              - { name: logo, label: Logo, widget: image, required: false, hint: "Only add a logo once the partner has given WRITTEN permission." }
-
       # ---------------- Gallery
       - name: gallery
         label: Photo gallery
@@ -187,4 +166,3 @@ collections:
               - { name: label, label: Name, widget: string, hint: "e.g. Instagram" }
               - { name: href, label: URL, widget: string }
           - { name: formEndpoint, label: Contact form endpoint, widget: string, required: false, hint: "POST URL from your form service (e.g. Formspree). Empty = the form opens the visitor's email app." }
-          - { name: sponsorshipPdf, label: Sponsorship package (PDF), widget: file, required: false }

@@ -34,19 +34,6 @@ const timeline = defineCollection({
   }),
 });
 
-const partners = defineCollection({
-  loader: file("src/content/partners.yaml"),
-  schema: z.object({
-    name: z.string(),
-    tier: z.enum(["Program", "Funding", "Industry", "Academic"]),
-    support: optStr(), // what they support
-    url: optUrl(),
-    // Only set a logo once the partner has given WRITTEN permission (branding.md §9.5).
-    logo: optStr(),
-    order: z.number(),
-  }),
-});
-
 const events = defineCollection({
   loader: file("src/content/events.yaml"),
   schema: z.object({
@@ -86,4 +73,4 @@ const log = defineCollection({
   }),
 });
 
-export const collections = { team, timeline, partners, events, gallery, log };
+export const collections = { team, timeline, events, gallery, log };

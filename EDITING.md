@@ -3,8 +3,8 @@
 ## The easy way: the admin page (/admin)
 
 Most content can be edited in a form-based editor at **/admin**, no code needed:
-update posts, team members, timeline, talks & events, partners, the photo gallery, and site settings
-(tagline, mission line, team email, social links, contact-form endpoint, sponsorship PDF).
+update posts, team members, timeline, talks & events, the photo gallery, and site settings
+(tagline, mission line, team email, social links, contact-form endpoint).
 
 **On your computer (works now):**
 1. Run `npm run dev` and open http://localhost:4321/admin/ in Chrome or Edge.
@@ -15,7 +15,7 @@ update posts, team members, timeline, talks & events, partners, the photo galler
 **On the live site:** open https://teamstampede.ca/admin/ and sign in with GitHub (or a GitHub access token).
 Each Save commits to the GitHub repository, and GitHub republishes the site automatically a couple of minutes later.
 
-Uploaded photos, logos and PDFs go in `public/uploads/`.
+Uploaded photos go in `public/uploads/`.
 
 ## The files behind it
 
@@ -29,8 +29,7 @@ Anything left empty is hidden on the site, so nothing is ever invented.
 | Team members: names, roles, discipline/year, one-line bios, LinkedIn, photos, order | [`src/content/team.yaml`](src/content/team.yaml) |
 | Timeline milestones: titles, dates, done / now / next | [`src/content/timeline.yaml`](src/content/timeline.yaml) |
 | Talks & events on the Outreach page (e.g. IEEE CCECE 2027) | [`src/content/events.yaml`](src/content/events.yaml) |
-| Partners and sponsors (logos only with written permission) | [`src/content/partners.yaml`](src/content/partners.yaml) |
-| Team email, tagline, mission line, site description, social links, contact-form endpoint, sponsorship PDF | [`src/content/settings.json`](src/content/settings.json) |
+| Team email, tagline, mission line, site description, social links, contact-form endpoint | [`src/content/settings.json`](src/content/settings.json) |
 | Experiment specs table and test-plan cards (lists at the top of the file); all other experiment text | [`src/pages/experiment.astro`](src/pages/experiment.astro) |
 | The technical answers (from the proposal) that the Experiment page is based on | [`docs/experiment-facts.md`](docs/experiment-facts.md) |
 | Update posts (dev log) | [`src/content/log/`](src/content/log/), one Markdown file per post; format in [`docs/log-post-template.md`](docs/log-post-template.md) |

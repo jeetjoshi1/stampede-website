@@ -16,7 +16,6 @@ const team = (await getCollection("team")).filter((m) => m.data.name && m.data.g
 const timeline = (await getCollection("timeline")).sort((a, b) => a.data.order - b.data.order);
 const now = timeline.find((t) => t.data.status === "now");
 const next = timeline.find((t) => t.data.status === "next");
-const partners = (await getCollection("partners")).sort((a, b) => a.data.order - b.data.order);
 const initials = (n: string | null) => (n ? n.split(/\s+/).map((p) => p[0]).join("").slice(0, 2) : undefined);
 
 const steps = [
@@ -38,7 +37,7 @@ const steps = [
         <p class="hero-mission">{SITE.mission}</p>
         <div class="btn-row">
           <a class="btn btn-primary" href="/experiment">See the experiment <Icon name="arrow-right" /></a>
-          <a class="btn btn-outline" href="/partners">Support us</a>
+          <a class="btn btn-outline" href="/contact?reason=Sponsorship">Support us</a>
         </div>
       </div>
       <div class="hero-patch">
@@ -141,24 +140,7 @@ const steps = [
     </div>
   </section>
 
-  <!-- 6. Partners strip: names only until written permission for logos (branding.md §9.1, §9.5) -->
-  <section class="section section-alt partners-strip" aria-labelledby="partners-title">
-    <div class="container">
-      <div class="section-head" data-reveal>
-        <Eyebrow>Support</Eyebrow>
-        <h2 id="partners-title">With thanks to</h2>
-      </div>
-      <ul class="logo-row" data-reveal>
-        {partners.map((p) => (
-          <li class="logo-tile">
-            {p.data.logo ? <img src={p.data.logo} alt={p.data.name} loading="lazy" /> : <span class="logo-name">{p.data.name}</span>}
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <!-- 7. CTA band -->
+  <!-- 6. CTA band -->
   <section class="band-red section" aria-labelledby="cta-title">
     <div class="container cta" data-reveal>
       <h2 id="cta-title">Want to support a Calgary team in zero-g?</h2>
@@ -228,16 +210,6 @@ const steps = [
   .member { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
   .member :global(.headshot) { margin-bottom: 8px; }
   .teaser-name { font-weight: 700; }
-
-  /* Partners */
-  .logo-row { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-  .logo-tile {
-    display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px;
-    min-height: 112px; padding: 20px 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
-  }
-  .logo-tile img { max-height: 56px; width: auto; filter: grayscale(1); transition: filter 150ms var(--ease); }
-  .logo-tile:hover img { filter: none; }
-  .logo-name { font-weight: 700; font-size: 18px; }
 
   /* CTA */
   .cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }

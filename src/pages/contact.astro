@@ -71,7 +71,7 @@ const reasons = ["Sponsorship", "Media", "Other"];
   const success = document.querySelector<HTMLElement>("[data-success]");
   const submit = document.querySelector<HTMLButtonElement>("[data-submit]");
 
-  // Pre-select a reason from ?reason=Sponsorship (used by the Partners page).
+  // Pre-select a reason from ?reason=Sponsorship (used by the home page).
   const pre = new URLSearchParams(location.search).get("reason");
   const sel = document.querySelector<HTMLSelectElement>("#f-reason");
   if (pre && sel && [...sel.options].some((o) => o.value === pre)) sel.value = pre;
