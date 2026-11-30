@@ -1,6 +1,7 @@
 // Builds derived brand assets from the master SVGs in /public/brand (branding.md §2.1):
 //   stampede-patch-outlined.svg, stampede-lockup-outlined.svg  (live text -> glyph outlines)
-//   stampede-patch.png (1600²), apple-touch-icon.png (180²), og-image.png (1200×630)
+//   stampede-patch.png (2000²), stampede-lockup.png and -transparent.png (2768×960),
+//   apple-touch-icon.png (180²), og-image.png (1200×630)
 //
 // Layout comes from a real browser (so textPath, letter-spacing and kerning match exactly),
 // glyph outlines come from the same font files via opentype.js.
@@ -11,20 +12,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 import opentype from "opentype.js";
+import wawoff2 from "wawoff2";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const brand = path.join(root, "public", "brand");
-const fsrc = (pkg, file) => path.join(root, "node_modules", "@fontsource", pkg, "files", file);
-
-const FONTS = [
-  { family: "Unbounded", weight: 500, file: fsrc("unbounded", "unbounded-latin-500-normal.woff") },
-  { family: "Unbounded", weight: 600, file: fsrc("unbounded", "unbounded-latin-600-normal.woff") },
-  { family: "Unbounded", weight: 700, file: fsrc("unbounded", "unbounded-latin-700-normal.woff") },
-  { family: "Unbounded", weight: 800, file: fsrc("unbounded", "unbounded-latin-800-normal.woff") },
-  { family: "Archivo", weight: 400, file: fsrc("archivo", "archivo-latin-400-normal.woff") },
-  { family: "Archivo", weight: 500, file: fsrc("archivo", "archivo-latin-500-normal.woff") },
-  { family: "Archivo", weight: 700, file: fsrc("archivo", "archivo-latin-700-normal.woff") },
-];
+// Archivo variable font (weight + width axes): the logo uses the 125% "expanded" width.
+const fontFile = path.join(root, "node_modules", "@fontsource-variable", "archivo", "files", "archivo-latin-standard-normal.woff2");
+const fontBytes = fs.readFileSync(fontFile);
 
 const BROWSER_CANDIDATES = [
   process.env.BROWSER_PATH,
@@ -38,13 +32,11 @@ const BROWSER_CANDIDATES = [
 const executablePath = BROWSER_CANDIDATES.find((p) => fs.existsSync(p));
 if (!executablePath) throw new Error("No Chromium-based browser found; set BROWSER_PATH.");
 
-const fontFaceCss = FONTS.map(
-  (f) =>
-    `@font-face{font-family:"${f.family}";font-weight:${f.weight};font-style:normal;` +
-    `src:url(data:font/woff;base64,${fs.readFileSync(f.file).toString("base64")}) format("woff");}`
-).join("\n");
+const fontFaceCss =
+  `@font-face{font-family:"Archivo";font-weight:100 900;font-stretch:62% 125%;font-style:normal;` +
+  `src:url(data:font/woff2;base64,${fontBytes.toString("base64")}) format("woff2");}`;
 
-const otFonts = new Map(FONTS.map((f) => [`${f.family}|${f.weight}`, opentype.parse(toArrayBuffer(fs.readFileSync(f.file)))]));
+const font = opentype.parse(toArrayBuffer(Buffer.from(await wawoff2.decompress(fontBytes))));
 function toArrayBuffer(buf) {
   return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
 }
@@ -94,6 +86,16 @@ async function outline(svg) {
       const fontSize = parseFloat(cs.fontSize);
       const family = cs.fontFamily.split(",")[0].replace(/["']/g, "").trim();
       const weight = Number(cs.fontWeight);
+      const width = parseFloat(cs.fontStretch) || 100;
+      // lengthAdjust="spacingAndGlyphs" also stretches the letters themselves; measure by how much.
+      let xScale = 1;
+      if (t.getAttribute("lengthAdjust") === "spacingAndGlyphs") {
+        const plain = t.cloneNode(true);
+        plain.removeAttribute("textLength");
+        t.after(plain);
+        xScale = parseFloat(t.getAttribute("textLength")) / plain.getComputedTextLength();
+        plain.remove();
+      }
       // Map each character index to the fill of its nearest ancestor (tspan or text).
       const chars = [];
       const walker = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
@@ -110,22 +112,23 @@ async function outline(svg) {
           i++;
         }
       }
-      return { fontSize, family, weight, chars, fill: t.getAttribute("fill"), content: t.textContent };
+      return { fontSize, family, weight, width, xScale, chars, fill: t.getAttribute("fill"), content: t.textContent };
     });
   });
 
   let n = 0;
   return clean.replace(/<text\b[\s\S]*?<\/text>/g, () => {
     const t = texts[n++];
-    const font = otFonts.get(`${t.family}|${t.weight}`);
-    if (!font) throw new Error(`Missing font ${t.family} ${t.weight}`);
+    if (t.family !== "Archivo") throw new Error(`Unexpected font ${t.family}`);
+    const variation = { wght: t.weight, wdth: t.width };
     const r = (v) => Math.round(v * 100) / 100;
     const paths = t.chars
       .map((c) => {
-        const d = pathData(font.charToGlyph(c.ch).getPath(0, 0, t.fontSize).commands);
+        const d = pathData(font.charToGlyph(c.ch).getPath(0, 0, t.fontSize, { variation }, font).commands);
         const rot = Math.abs(c.rot) > 0.001 ? ` rotate(${r(c.rot)})` : "";
+        const scale = Math.abs(t.xScale - 1) > 0.0005 ? ` scale(${t.xScale.toFixed(4)} 1)` : "";
         const fill = c.fill !== t.fill ? ` fill="${c.fill}"` : "";
-        return `<path transform="translate(${r(c.x)} ${r(c.y)})${rot}"${fill} d="${d}"/>`;
+        return `<path transform="translate(${r(c.x)} ${r(c.y)})${rot}${scale}"${fill} d="${d}"/>`;
       })
       .join("");
     return `<g fill="${t.fill}" aria-label="${t.content.trim()}">${paths}</g>`;
@@ -141,6 +144,9 @@ const xmlHead = '<?xml version="1.0" encoding="UTF-8"?>\n';
 
 const patchSvg = read("stampede-patch.svg");
 const lockupSvg = read("stampede-lockup.svg");
+// The lockup master has a full-size white background box; drop it where the background must show through.
+const lockupClear = lockupSvg.replace('<rect width="1384" height="480" fill="#FFFFFF"/>', "");
+if (lockupClear === lockupSvg) throw new Error("Lockup background rect not found");
 
 const patchOutlined = await outline(patchSvg);
 write("stampede-patch-outlined.svg", xmlHead + patchOutlined);
@@ -153,9 +159,11 @@ async function shot(file, html, w, h, scale = 1, transparent = true) {
   console.log("wrote", `public/brand/${file}`);
 }
 
-// 1. Patch PNG 1600×1600 (transparent outside the circle), rendered from the live-text SVG with fonts loaded.
+// 1. Patch PNG 2000×2000 (transparent outside the circle) and lockup PNGs, rendered with fonts loaded.
 const sized = (svg, w, h) => inlineable(svg).replace(/<svg\b([^>]*?)width="\d+" height="\d+"/, `<svg$1width="${w}" height="${h}"`);
-await shot("stampede-patch.png", sized(patchSvg, 800, 800), 800, 800, 2);
+await shot("stampede-patch.png", sized(patchSvg, 800, 800), 800, 800, 2.5);
+await shot("stampede-lockup-transparent.png", inlineable(lockupClear), 1384, 480, 2);
+await shot("stampede-lockup.png", `<div style="background:#fff">${inlineable(lockupSvg)}</div>`, 1384, 480, 2, false);
 
 // 2. Apple touch icon 180×180 from favicon.svg, on cream so iOS never fills the corners with black.
 const fav = inlineable(read("favicon.svg")).replace(/<metadata>[\s\S]*?<\/metadata>/, "");
@@ -165,19 +173,10 @@ await shot(
   180, 180, 1, false
 );
 
-// 3. Open Graph image 1200×630: patch left, wordmark + full name right, cream background.
-//    Patch 400 px with ≥ 25% clear space (100 px) on every side.
+// 3. Open Graph image 1200×630: the lockup on cream.
 await shot(
   "og-image.png",
-  `<div style="width:1200px;height:630px;background:#F7F1E6;display:flex;align-items:center;box-sizing:border-box;padding:0 96px 0 100px;gap:100px">
-     <div style="flex:none;width:400px;height:400px">${sized(patchSvg, 400, 400)}</div>
-     <div style="flex:1;min-width:0">
-       <div style="font:600 14px/1 Unbounded;letter-spacing:.18em;color:#A6192E;margin-bottom:22px;white-space:nowrap">CAN-RGX X · UNIVERSITY OF CALGARY</div>
-       <div style="font:800 76px/1.05 Unbounded;letter-spacing:.02em;color:#A6192E">STAMPEDE</div>
-       <div style="width:96px;height:4px;background:#C9A13B;margin:26px 0 24px"></div>
-       <div style="font:500 28px/1.35 Archivo;color:#1E2A33">Spacecraft Tensor And Mass Property Estimation During Excitation</div>
-     </div>
-   </div>`,
+  `<div style="width:1200px;height:630px;background:#F7F1E6;display:grid;place-items:center">${sized(lockupClear, 1120, 388)}</div>`,
   1200, 630, 1, false
 );
 
