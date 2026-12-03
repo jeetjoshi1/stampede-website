@@ -39,6 +39,7 @@ Anything left empty is hidden on the site, so nothing is ever invented.
 
 - **Team email:** teamstampede.canrgx@gmail.com
 - **Contact form:** messages are emailed to the team inbox through Web3Forms (web3forms.com, free up to 250 messages a month). The form endpoint in Site settings ends with the inbox's access key, which is safe to be public. If the team email changes, get a new key for it there and replace the old one.
+- **Visitor stats:** GoatCounter, at https://teamstampede.goatcounter.com (sign in with the team email). No cookies, so no cookie banner. The code is in Site settings.
 - **Tagline:** Built in Calgary. Measured in free fall.
 - **Team:** Jeet Joshi (Team Lead, Software & Integration), Sadeeb Dewan (Mechanical Design & Outreach Lead), plus 2 member slots and the faculty advisor still to fill.
 - **Timeline:** team formed early Oct 2026 · proposal submitted Oct 23, 2026 · selected for CAN-RGX X Nov 19, 2026 · now in kickoff (late Nov – Dec 2026) · PDR Feb 2027 · CDR Apr 2027 · IEEE CCECE 2027 May 23–26, 2027 (Toronto) · ground test & flight readiness Jun 2027 · flight campaign Jul 2027 (tentative) · post-flight analysis Aug 2027.

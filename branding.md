@@ -332,6 +332,7 @@ Icons: Lucide (stroke 1.75), sized 20–24 px, `currentColor`.
 - Content (team members, timeline, partners, log posts) goes in data/MD files under `src/content/`, so non-coders can edit it.
 - Keep placeholder text as visibly flagged `[TODO: …]` chips (dashed `--accent` border) so they're easy to find before launch.
 - Don't add analytics, cookies or trackers without asking.
+- Analytics: GoatCounter (cookie-free), approved by Jeet.
 
 ---
 

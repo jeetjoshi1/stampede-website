@@ -22,6 +22,8 @@ export const SITE = {
   teamEmail: (settings.teamEmail || null) as string | null,
   socials: (settings.socials ?? []) as Social[],
   formEndpoint,
+  // GoatCounter site code (the part before .goatcounter.com). Empty = no visitor stats.
+  goatcounter: (String(settings.goatcounter ?? "").trim().toLowerCase() || null) as string | null,
 };
 
 export const NAV = [

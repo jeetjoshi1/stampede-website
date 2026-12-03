@@ -61,6 +61,10 @@ const ogImage = Astro.site ? new URL("/brand/og-image.png", Astro.site).href : "
         d.setAttribute("data-theme", t);
       })();
     </script>
+    {SITE.goatcounter && (
+      // Visitor stats (GoatCounter): no cookies, no personal data. It skips localhost and preview tabs by itself.
+      <script is:inline data-goatcounter={`https://${SITE.goatcounter}.goatcounter.com/count`} async src="https://gc.zgo.at/count.js"></script>
+    )}
     <slot name="head" />
   </head>
   <body>

@@ -165,4 +165,5 @@ collections:
             fields:
               - { name: label, label: Name, widget: string, hint: "e.g. Instagram" }
               - { name: href, label: URL, widget: string }
+          - { name: goatcounter, label: GoatCounter code, widget: string, required: false, pattern: ["^[a-z0-9-]*$", "Just the code, e.g. teamstampede"], hint: "Visitor stats. The code is the first part of your GoatCounter address, e.g. teamstampede for teamstampede.goatcounter.com. Empty = no stats." }
           - { name: formEndpoint, label: Contact form endpoint, widget: string, required: false, hint: "Where the contact form sends: Web3Forms plus the team inbox's access key. Empty = FormSubmit sends to the team email above, after that address is confirmed once." }
